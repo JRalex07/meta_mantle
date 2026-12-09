@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:meta_mantle/src/seo/image_seo.dart';
+import 'package:meta_mantle_core/src/seo/image_seo.dart';
 
 void main() {
   group('ImageSeoAnalyzer', () {

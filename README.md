@@ -15,7 +15,7 @@
 - **Official Repository:** [https://github.com/JRalex07/meta_mantle](https://github.com/JRalex07/meta_mantle)
 - **Official Documentation Portal:** [https://metamantle.alex.runs-on.dev](https://metamantle.alex.runs-on.dev)
 - **Issue Tracker:** [https://github.com/JRalex07/meta_mantle/issues](https://github.com/JRalex07/meta_mantle/issues)
-- **Package Version:** `0.3.0`
+- **Package Version:** `0.4.0`
 
 ---
 
@@ -110,7 +110,19 @@ Or add it directly to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  meta_mantle: ^0.3.0
+  meta_mantle: ^0.4.0
+```
+
+### Pure-Dart / Server-Only Installation (No Flutter SDK Required)
+For pure-Dart SSR servers, CLI pipelines, or headless microservices without Flutter installed:
+
+```bash
+dart pub add meta_mantle_core
+```
+
+```yaml
+dependencies:
+  meta_mantle_core: ^0.4.0
 ```
 
 ### GitHub Git Dependency
@@ -123,10 +135,10 @@ dependencies:
   meta_mantle:
     git:
       url: https://github.com/JRalex07/meta_mantle.git
-      ref: main # Or pin to a specific release tag such as v0.3.0
+      ref: main # Or pin to a specific release tag such as v0.4.0
 ```
 
-> **Flutter SDK Requirement**: Because `meta_mantle` declares `flutter: sdk: flutter` and `package:material_ui` in its root package manifest (`pubspec.yaml`), resolving dependencies (`flutter pub get` or `dart pub get`) requires the Flutter SDK to be installed in your environment. Pure-Dart entrypoints (`meta_mantle_core.dart` and `meta_mantle_server.dart`) contain no Flutter imports at runtime, but the package manifest requires the Flutter SDK on the host during dependency resolution.
+> **Package Architecture (`0.4.0+`)**: MetaMantle is organized as a Dart Pub Workspace containing `packages/meta_mantle_core` (pure Dart, zero Flutter SDK dependency), `packages/meta_mantle_flutter` (Flutter widgets, `MetaHead`, `GoRouter`/`Navigator` observers, `MantleFlutterRenderer`), and the root `meta_mantle` compatibility umbrella package. Existing Flutter consumers continue importing `package:meta_mantle/meta_mantle.dart` with zero breaking changes.
 
 ### Local Path Dependency
 For monorepos or local package development:

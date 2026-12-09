@@ -1,6 +1,7 @@
 name: static_html_site
 description: Independent external consumer example demonstrating MetaMantle public API.
 publish_to: 'none'
+resolution: workspace
 
 environment:
   sdk: '>=3.13.0 <4.0.0'

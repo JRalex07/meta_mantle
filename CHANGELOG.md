@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 - 2026-12-09
+
+### Package Architecture Split & Dart Pub Workspace
+- **Pure-Dart `meta_mantle_core` Package (`packages/meta_mantle_core`):** Extracted all platform-independent models, HTML5 document/node serialization, sanitization, URL security policy, universal component IR, state/routing, static builder, sitemap generator, SSR engine, caching, and SSRF guard into `meta_mantle_core` with zero Flutter SDK dependency (`sdk: '>=3.13.0 <4.0.0'`). Added `meta_mantle_runtime.dart` entrypoint for `MetaMantle` and `RuntimeCoordinator`.
+- **Flutter Extension `meta_mantle_flutter` Package (`packages/meta_mantle_flutter`):** Extracted Flutter-specific widgets (`MetaHead`, `FlutterWebHead`, `WebHead`), `MetaMantleGoRouterObserver`, `MetaMantleNavigatorObserver`, `MantleFlutterRenderer`, and `runMantleApp` into `meta_mantle_flutter` depending on `meta_mantle_core`.
+- **Umbrella Compatibility Package (`meta_mantle`):** Converted the root package into a Dart Pub Workspace umbrella re-exporting `meta_mantle_core` and `meta_mantle_flutter` so existing `package:meta_mantle/...` imports remain 100% backward-compatible.
+
+### Shared Component, Cache, Concurrency & Security Hardening
+- **`MantleStateRegistry` Identity & Type Safety:** Prevented `Expando` key collisions when multiple identical `const` unkeyed components appear in the same build pass, and safely disposed old state when a `MantleKey` is reused across different `StatefulMantleComponent` runtime types.
+- **`MemoryCacheStore` Capacity Validation:** Validated `maxEntries > 0` in the constructor (throwing `ArgumentError` instead of failing during LRU eviction on `put`).
+- **Cache Key Canonicalization:** URL-encoded query parameter keys/values and tenant/host/locale/currency segments in `MetaMantleServerEngine._computeCacheKey` and `TenantCachePartitioner.buildKey` to prevent delimiter collision attacks.
+- **`SingleFlightCoordinator` Hardening:** Added configurable `lockRetryCount`, `lockRetryDelay`, and `lockTtl` with constructor validation and resilient lock release handling.
+- **`ServerResponse` Security Hardening:** Rejected CR/LF characters in `ServerResponse.redirect` to prevent HTTP header injection and HTML-escaped `message` parameters in `notFound`, `gone`, and `serverError` responses.
+
+### Remaining Limitations
+- Multi-instance production ISR remains out of scope without an external distributed lock/queue adapter (`DistributedLockProvider`).
+- `CloudFrontCdnInvalidator` remains deprecated and unsupported (returns explicit failure; use Cloudflare or Nginx adapters or a custom AWS SDK adapter).
+- Jaspr integration provides HTML/metadata descriptors rather than native Jaspr component or router APIs.
+
 ## 0.3.0 - 2026-11-18
 
 ### Master Production Stabilization, Multi-Strategy Rendering & Security Hardening

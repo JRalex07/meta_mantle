@@ -180,5 +180,103 @@ void main() {
         expect(state.mounted, isFalse);
       },
     );
+
+    test('MantleStateRegistry isolates identical const unkeyed components and handles key type changes', () {
+      final registry = MantleStateRegistry();
+      final context = MantleNavigationContext(
+        currentPath: '/',
+        stateRegistry: registry,
+      );
+
+      registry.beginBuildPass();
+      // Two identical canonicalized const components in the same build pass
+      const c1 = _CounterComponent(step: 1);
+      const c2 = _CounterComponent(step: 1);
+      c1.toNode(context);
+      c2.toNode(context);
+      registry.endBuildPass();
+
+      final s1 =
+          registry.getState('t__CounterComponent_1')! as _CounterComponentState;
+      final s2 =
+          registry.getState('t__CounterComponent_2')! as _CounterComponentState;
+      expect(identical(s1, s2), isFalse);
+      s1.increment();
+      expect(s1.count, equals(1));
+      expect(s2.count, equals(0));
+
+      // Key reused across different StatefulMantleComponent runtimeType
+      registry.beginBuildPass();
+      const keyedCounter = _CounterComponent(step: 1, key: MantleKey('shared'));
+      keyedCounter.toNode(context);
+      registry.endBuildPass();
+      final firstState =
+          registry.getState('k_shared')! as _CounterComponentState;
+      expect(firstState.mounted, isTrue);
+
+      registry.beginBuildPass();
+      const differentComponent = _AlternateComponent(key: MantleKey('shared'));
+      final altNode = differentComponent.toNode(context) as MantleTextNode;
+      registry.endBuildPass();
+
+      expect(firstState.disposed, isTrue);
+      expect(firstState.mounted, isFalse);
+      expect(altNode.text, equals('alternate'));
+    });
+
+    test('MantleStateRegistry isolates identical const unkeyed components and handles key type changes', () {
+      final registry = MantleStateRegistry();
+      final context = MantleNavigationContext(
+        currentPath: '/',
+        stateRegistry: registry,
+      );
+
+      registry.beginBuildPass();
+      // Two identical canonicalized const components in the same build pass
+      const c1 = _CounterComponent(step: 1);
+      const c2 = _CounterComponent(step: 1);
+      c1.toNode(context);
+      c2.toNode(context);
+      registry.endBuildPass();
+
+      final s1 =
+          registry.getState('t__CounterComponent_1')! as _CounterComponentState;
+      final s2 =
+          registry.getState('t__CounterComponent_2')! as _CounterComponentState;
+      expect(identical(s1, s2), isFalse);
+      s1.increment();
+      expect(s1.count, equals(1));
+      expect(s2.count, equals(0));
+
+      // Key reused across different StatefulMantleComponent runtimeType
+      registry.beginBuildPass();
+      const keyedCounter = _CounterComponent(step: 1, key: MantleKey('shared'));
+      keyedCounter.toNode(context);
+      registry.endBuildPass();
+      final firstState =
+          registry.getState('k_shared')! as _CounterComponentState;
+      expect(firstState.mounted, isTrue);
+
+      registry.beginBuildPass();
+      const differentComponent = _AlternateComponent(key: MantleKey('shared'));
+      final altNode = differentComponent.toNode(context) as MantleTextNode;
+      registry.endBuildPass();
+
+      expect(firstState.disposed, isTrue);
+      expect(firstState.mounted, isFalse);
+      expect(altNode.text, equals('alternate'));
+    });
   });
+}
+
+class _AlternateComponent extends StatefulMantleComponent {
+  const _AlternateComponent({super.key});
+
+  @override
+  MantleState<_AlternateComponent> createState() => _AlternateComponentState();
+}
+
+class _AlternateComponentState extends MantleState<_AlternateComponent> {
+  @override
+  MantleNode build(MantleContext context) => const MantleTextNode('alternate');
 }

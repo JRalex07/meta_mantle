@@ -489,5 +489,71 @@ void main() {
         throwsA(isA<HostValidationException>()),
       );
     });
+
+    test('ServerResponse rejects CRLF header injection and HTML-escapes error messages', () {
+      expect(
+        () => ServerResponse.redirect('/ok\r\nSet-Cookie: evil=1'),
+        throwsArgumentError,
+      );
+
+      final notFound = ServerResponse.notFound(
+        message: '<script>alert(1)</script>',
+      );
+      expect(notFound.body, isNot(contains('<script>')));
+      expect(notFound.body, contains('&lt;script&gt;'));
+    });
+
+    test(
+      'TenantCachePartitioner canonicalizes query and tenant delimiters safely',
+      () {
+        final partitioner = TenantCachePartitioner(MemoryCacheStore());
+        final k1 = partitioner.buildKey(
+          tenantId: 'a',
+          host: 'example.com',
+          path: '/search',
+          queryParameters: {'q': '1&b=2'},
+        );
+        final k2 = partitioner.buildKey(
+          tenantId: 'a',
+          host: 'example.com',
+          path: '/search',
+          queryParameters: {'q': '1', 'b': '2'},
+        );
+        expect(k1, isNot(equals(k2)));
+      },
+    );
+
+    test('ServerResponse rejects CRLF header injection and HTML-escapes error messages', () {
+      expect(
+        () => ServerResponse.redirect('/ok\r\nSet-Cookie: evil=1'),
+        throwsArgumentError,
+      );
+
+      final notFound = ServerResponse.notFound(
+        message: '<script>alert(1)</script>',
+      );
+      expect(notFound.body, isNot(contains('<script>')));
+      expect(notFound.body, contains('&lt;script&gt;'));
+    });
+
+    test(
+      'TenantCachePartitioner canonicalizes query and tenant delimiters safely',
+      () {
+        final partitioner = TenantCachePartitioner(MemoryCacheStore());
+        final k1 = partitioner.buildKey(
+          tenantId: 'a',
+          host: 'example.com',
+          path: '/search',
+          queryParameters: {'q': '1&b=2'},
+        );
+        final k2 = partitioner.buildKey(
+          tenantId: 'a',
+          host: 'example.com',
+          path: '/search',
+          queryParameters: {'q': '1', 'b': '2'},
+        );
+        expect(k1, isNot(equals(k2)));
+      },
+    );
   });
 }

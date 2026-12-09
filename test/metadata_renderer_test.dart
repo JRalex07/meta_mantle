@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:meta_mantle/src/core/metadata_renderer.dart';
-import 'package:meta_mantle/src/models/metadata.dart';
+import 'package:meta_mantle_core/src/core/metadata_renderer.dart';
+import 'package:meta_mantle_core/src/models/metadata.dart';
 
 void main() {
   group('MetadataRenderer', () {

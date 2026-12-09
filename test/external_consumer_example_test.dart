@@ -9,7 +9,7 @@ void main() {
     final consumerDir = Directory('example/static_html_site');
     final buildSiteDir = Directory('example/static_html_site/build/site');
 
-    test('example/static_html_site never imports private package:meta_mantle/src/...', () {
+    test('example/static_html_site never imports private src/ libraries', () {
       expect(
         consumerDir.existsSync(),
         isTrue,
@@ -27,7 +27,7 @@ void main() {
       expect(dartFiles, isNotEmpty);
 
       final importSrcRegex = RegExp(
-        r'''import\s+['"]package:meta_mantle/src/''',
+        r'''import\s+['"]package:(?:meta_mantle|meta_mantle_core|meta_mantle_flutter)/src/''',
       );
       for (final file in dartFiles) {
         final content = file.readAsStringSync();
