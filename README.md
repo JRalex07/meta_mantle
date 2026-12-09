@@ -113,17 +113,16 @@ dependencies:
   meta_mantle: ^0.4.0
 ```
 
-### Pure-Dart / Server-Only Installation (No Flutter SDK Required)
-For pure-Dart SSR servers, CLI pipelines, or headless microservices without Flutter installed:
+### Unified Package Architecture (`0.4.0`)
+MetaMantle is distributed as **one unified Flutter/Dart package (`meta_mantle`)** with internally separated library entrypoints:
+- `package:meta_mantle/meta_mantle.dart` — Full Flutter Web + universal API entrypoint.
+- `package:meta_mantle/meta_mantle_core.dart` — Platform-independent metadata models, HTML serialization, sanitization, and SEO policies.
+- `package:meta_mantle/meta_mantle_server.dart` — Native Dart SSR engine (`MetaMantleServerEngine`), Shelf adapter, caching, and SSRF guard.
+- `package:meta_mantle/meta_mantle_builder.dart` — Static HTML generation (`StaticHeadBuilder`, `FlutterWebBuildEngine`, sitemaps, validators).
+- `package:meta_mantle/meta_mantle_universal.dart` — Portable `MantleComponent` IR, state registry, and renderers.
+- `package:meta_mantle/meta_mantle_flutter.dart` — Flutter widgets (`MetaHead`, `MantleFlutterRenderer`, `GoRouter`/`Navigator` observers).
 
-```bash
-dart pub add meta_mantle_core
-```
-
-```yaml
-dependencies:
-  meta_mantle_core: ^0.4.0
-```
+> **Flutter SDK Requirement**: Because `meta_mantle` is a single unified package that declares `flutter: sdk: flutter` and `package:material_ui` in `pubspec.yaml`, resolving dependencies requires the Flutter SDK to be installed in your environment—even when using server or static-builder entrypoints.
 
 ### GitHub Git Dependency
 Alternatively, pin directly to the official GitHub repository:
@@ -137,8 +136,6 @@ dependencies:
       url: https://github.com/JRalex07/meta_mantle.git
       ref: main # Or pin to a specific release tag such as v0.4.0
 ```
-
-> **Package Architecture (`0.4.0+`)**: MetaMantle is organized as a Dart Pub Workspace containing `packages/meta_mantle_core` (pure Dart, zero Flutter SDK dependency), `packages/meta_mantle_flutter` (Flutter widgets, `MetaHead`, `GoRouter`/`Navigator` observers, `MantleFlutterRenderer`), and the root `meta_mantle` compatibility umbrella package. Existing Flutter consumers continue importing `package:meta_mantle/meta_mantle.dart` with zero breaking changes.
 
 ### Local Path Dependency
 For monorepos or local package development:

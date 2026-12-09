@@ -97,8 +97,7 @@ packages/
 
 ---
 
-## 5. Implementation Status (v0.4.0)
+## 5. Status
 
-1. **v0.3.0 Baseline:** Documented Flutter SDK resolution requirement across all guides.
-2. **v0.4.0 Implemented Workspace:** Created Dart Pub Workspace with `packages/meta_mantle_core` (pure Dart, zero Flutter dependency, verified via `dart analyze` and `dart test`), `packages/meta_mantle_flutter` (Flutter widgets and observers), and root `meta_mantle` umbrella compatibility package.
-3. **Publication:** `meta_mantle_core` and `meta_mantle_flutter` are ready for independent pub.dev publication alongside `meta_mantle` `0.4.0`.
+1. **Current Unified Package (`0.4.0`):** MetaMantle is distributed as a single publishable `meta_mantle` package with internally separated library entrypoints (`meta_mantle.dart`, `meta_mantle_core.dart`, `meta_mantle_flutter.dart`, `meta_mantle_server.dart`, `meta_mantle_builder.dart`, `meta_mantle_universal.dart`, `meta_mantle_runtime.dart`). Because `pubspec.yaml` declares `flutter: sdk: flutter` and `material_ui`, resolving dependencies requires the Flutter SDK.
+2. **Future Proposal:** Splitting into separate `meta_mantle_core` / `meta_mantle_flutter` pub.dev packages remains an architectural proposal for a future major release if pure-Dart-only `dart pub add` without Flutter is prioritized.

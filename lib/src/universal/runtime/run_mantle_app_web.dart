@@ -1,7 +1,9 @@
 import 'dart:js_interop';
 
-import 'package:meta_mantle_core/meta_mantle_universal.dart';
 import 'package:web/web.dart' as web;
+
+import '../rendering/dom_renderer_web.dart';
+import '../routing/mantle_route.dart';
 
 /// Launches a [MantleApp] directly into the browser DOM (Mode B).
 /// Produces actual semantic HTML and attaches event listeners with zero Flutter CanvasKit/Skwasm overhead.

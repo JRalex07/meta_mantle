@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:meta_mantle_core/meta_mantle_universal.dart';
+
+import '../ir/mantle_events.dart';
+import '../ir/mantle_node.dart';
+import '../ir/mantle_style.dart';
+import 'renderer_contract.dart';
 
 /// Flutter widget renderer for [MantleNode] trees.
 /// Enables portable Mantle components to render natively on Android, iOS,
