@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:meta_mantle/meta_mantle_builder.dart';
-import 'package:meta_mantle_core/src/html/url_policy.dart';
+import 'package:meta_mantle/src/html/url_policy.dart';
 import 'package:xml/xml.dart';
 
 void main() {

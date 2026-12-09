@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:meta_mantle_core/meta_mantle_runtime.dart';
+
+import '../runtime/meta_mantle.dart';
 
 /// A [NavigatorObserver] that synchronizes the active browser URL
 /// with [MetaMantle] for automatic canonical URL resolution.

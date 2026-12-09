@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:meta_mantle_core/meta_mantle_runtime.dart';
-import 'package:meta_mantle_core/meta_mantle_universal.dart';
 
+import '../../runtime/meta_mantle.dart';
 import '../rendering/flutter_renderer.dart';
+import '../routing/mantle_route.dart';
 
 /// Launches a [MantleApp] using the Flutter rendering engine.
 /// Used on Android, iOS, Desktop, and Flutter Web compatibility mode.

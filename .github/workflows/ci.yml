@@ -43,18 +43,6 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
-      - name: Analyze pure-Dart core package
-        working-directory: packages/meta_mantle_core
-        run: dart analyze
-
-      - name: Run pure-Dart core tests
-        working-directory: packages/meta_mantle_core
-        run: dart test
-
-      - name: Analyze Flutter adapter package
-        working-directory: packages/meta_mantle_flutter
-        run: flutter analyze
-
       - name: Analyze root package
         run: flutter analyze
 

@@ -2,12 +2,12 @@
 
 ## 0.4.0 - 2026-12-09
 
-### Package Architecture Split & Dart Pub Workspace
-- **Pure-Dart `meta_mantle_core` Package (`packages/meta_mantle_core`):** Extracted all platform-independent models, HTML5 document/node serialization, sanitization, URL security policy, universal component IR, state/routing, static builder, sitemap generator, SSR engine, caching, and SSRF guard into `meta_mantle_core` with zero Flutter SDK dependency (`sdk: '>=3.13.0 <4.0.0'`). Added `meta_mantle_runtime.dart` entrypoint for `MetaMantle` and `RuntimeCoordinator`.
-- **Flutter Extension `meta_mantle_flutter` Package (`packages/meta_mantle_flutter`):** Extracted Flutter-specific widgets (`MetaHead`, `FlutterWebHead`, `WebHead`), `MetaMantleGoRouterObserver`, `MetaMantleNavigatorObserver`, `MantleFlutterRenderer`, and `runMantleApp` into `meta_mantle_flutter` depending on `meta_mantle_core`.
-- **Umbrella Compatibility Package (`meta_mantle`):** Converted the root package into a Dart Pub Workspace umbrella re-exporting `meta_mantle_core` and `meta_mantle_flutter` so existing `package:meta_mantle/...` imports remain 100% backward-compatible.
+### Unified Single-Package Architecture & Modular Entrypoints
+- **Single Publishable `meta_mantle` Package:** Consolidated all core, server, static builder, universal rendering, and Flutter adapter modules into one self-contained `meta_mantle` package (`0.4.0`) with separated library entrypoints (`meta_mantle.dart`, `meta_mantle_core.dart`, `meta_mantle_flutter.dart`, `meta_mantle_server.dart`, `meta_mantle_builder.dart`, `meta_mantle_universal.dart`, `meta_mantle_runtime.dart`).
+- **Flutter SDK Requirement:** As a unified package, `meta_mantle` requires the Flutter SDK (`>=3.47.0`) and Dart SDK (`>=3.13.0 <4.0.0`) during dependency resolution.
 
 ### Shared Component, Cache, Concurrency & Security Hardening
+- **`RegenerationWorker` & `FileRegenerationQueue` Concurrency Fix:** Added an in-process async mutex in `FileRegenerationQueue._locked` and serialized/drained `RegenerationWorker` heartbeat renewals prior to job completion or failure, eliminating false `leaseLost` races under CI scheduling.
 - **`MantleStateRegistry` Identity & Type Safety:** Prevented `Expando` key collisions when multiple identical `const` unkeyed components appear in the same build pass, and safely disposed old state when a `MantleKey` is reused across different `StatefulMantleComponent` runtime types.
 - **`MemoryCacheStore` Capacity Validation:** Validated `maxEntries > 0` in the constructor (throwing `ArgumentError` instead of failing during LRU eviction on `put`).
 - **Cache Key Canonicalization:** URL-encoded query parameter keys/values and tenant/host/locale/currency segments in `MetaMantleServerEngine._computeCacheKey` and `TenantCachePartitioner.buildKey` to prevent delimiter collision attacks.

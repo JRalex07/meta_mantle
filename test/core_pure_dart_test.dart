@@ -1,5 +1,5 @@
-import 'package:meta_mantle_core/meta_mantle_server.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meta_mantle/meta_mantle_server.dart';
 
 void main() {
   group('meta_mantle_core pure-Dart verification', () {

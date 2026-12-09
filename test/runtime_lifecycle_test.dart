@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meta_mantle/meta_mantle.dart';
-import 'package:meta_mantle_core/src/runtime/head_adapter_stub.dart';
+import 'package:meta_mantle/src/runtime/head_adapter_stub.dart';
 
 class RecordingHeadAdapter implements HeadAdapter {
   bool cleared = false;

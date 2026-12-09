@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:meta_mantle_core/meta_mantle_core.dart';
-import 'package:meta_mantle_core/meta_mantle_runtime.dart';
+
+import '../models/metadata.dart';
+import '../runtime/meta_mantle.dart';
 
 /// Function signature for extracting metadata from a GoRouter route.
 typedef GoRouteMetadataProvider = WebMetadata? Function(
