@@ -2,8 +2,7 @@
 import 'dart:io';
 
 import 'package:meta_mantle/meta_mantle_server.dart';
-import 'package:meta_mantle/src/builder/static_head_builder.dart';
-import 'package:meta_mantle/src/builder/static_head_config.dart';
+import 'package:meta_mantle/meta_mantle_builder.dart';
 
 void main() async {
   print('========================================================');

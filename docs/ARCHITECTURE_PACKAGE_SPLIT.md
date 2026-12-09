@@ -97,8 +97,8 @@ packages/
 
 ---
 
-## 5. Implementation Roadmap
+## 5. Implementation Status (v0.4.0)
 
-1. **Phase 1 (Current v0.3.0 Baseline):** Document the Flutter SDK resolution requirement transparently across all guides; maintain pure Dart source-level separation within the unified repository.
-2. **Phase 2 (v0.4.0 Transition):** Establish monorepo workspace with `packages/meta_mantle_core`, verify published dependency trees via `dart pub publish --dry-run`.
-3. **Phase 3 (v1.0.0 Production Release):** Publish `meta_mantle_core` independently to pub.dev, followed by `meta_mantle_flutter` and umbrella `meta_mantle`.
+1. **v0.3.0 Baseline:** Documented Flutter SDK resolution requirement across all guides.
+2. **v0.4.0 Implemented Workspace:** Created Dart Pub Workspace with `packages/meta_mantle_core` (pure Dart, zero Flutter dependency, verified via `dart analyze` and `dart test`), `packages/meta_mantle_flutter` (Flutter widgets and observers), and root `meta_mantle` umbrella compatibility package.
+3. **Publication:** `meta_mantle_core` and `meta_mantle_flutter` are ready for independent pub.dev publication alongside `meta_mantle` `0.4.0`.

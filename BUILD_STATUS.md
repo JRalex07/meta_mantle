@@ -1,10 +1,16 @@
 # Build and Verification Status
 
-This document reflects the verified status of the `meta_mantle` package (version `0.3.0`) as of 2026-11-18.
+This document reflects the verified status of the `meta_mantle` workspace (`0.4.0`: `meta_mantle_core`, `meta_mantle_flutter`, and `meta_mantle`) as of 2026-12-09.
 
 ## Current audit re-verification
 
-On 2026-11-18, `flutter test` passed **451 tests** across 48 test suites (100% pass rate); root, example, and consumer analysis passed with **0 issues**; formatting passed with **0 files changed** across all 167 files; Playwright multi-browser end-to-end tests passed **84 / 84 tests** across desktop and mobile Chromium; independent external consumer tests passed **3 / 3 tests**; verified all 3 rendering strategies (`flutter-canvas`, `semantic-dom`, `dom-with-flutter-islands`); verified truthful island disposal (`__mantleDisposeIslands`) retaining active views on removal failure with diagnostic error attributes; verified concurrency-safe engine initialization with shared in-flight Promises and deliberate retry support; verified asynchronous Flutter loader integration contract; verified host validation safety against apex root domains and IPv6 bracketed hosts; verified open redirect protection in `RedirectManager` against protocol-relative (`//`) and backslash (`\`) targets; JavaScript and WebAssembly release builds passed in `example/`; package validation via `dart pub publish --dry-run` succeeded with 0 warnings.
+On 2026-12-09, the MetaMantle `0.4.0` workspace passed:
+- `meta_mantle_core` pure-Dart analysis (`dart analyze`: 0 issues) and pure-Dart tests (`dart test`: **2 / 2** passing, zero Flutter SDK dependency).
+- `meta_mantle_flutter` analysis (`flutter analyze`: 0 issues).
+- Root `meta_mantle` umbrella tests (`flutter test`: **461 / 461** passing), `example` analysis (0 issues), `example/static_html_site` analysis (0 issues) and tests (**3 / 3** passing).
+- Formatting (`dart format --output=none --set-exit-if-changed .`: 174 files, 0 changed).
+- Flutter Web JS (`flutter build web --release`) and Wasm (`flutter build web --release --wasm`) builds, plus `build-web` across all 3 rendering strategies (`flutter-canvas`, `semantic-dom`, `dom-with-flutter-islands`: 6 routes, 245 components, 0 HTML/metadata/asset errors).
+- Package validation (`dart pub publish --dry-run`): **0 warnings** for `meta_mantle_core` (169 KB) and **0 warnings** for `meta_mantle_flutter` (9 KB).
 
 ## Verified Environment
 

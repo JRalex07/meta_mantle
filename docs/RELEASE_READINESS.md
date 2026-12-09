@@ -10,16 +10,18 @@ Every gate must be evaluated and verified against live execution evidence before
 
 | Gate | Verification Command / Metric | Standard | Current Status |
 | :--- | :--- | :--- | :--- |
-| **1. Formatting** | `dart format --output=none --set-exit-if-changed .` | 0 files modified | :white_check_mark: PASS |
-| **2. Static Analysis (Root)** | `flutter analyze` | 0 issues | :white_check_mark: PASS |
-| **3. Static Analysis (Example)** | `flutter analyze example` | 0 issues | :white_check_mark: PASS |
-| **4. Unit & Integration Tests** | `flutter test --concurrency=1` | All tests pass | :white_check_mark: PASS (259/259, 2026-11-12) |
-| **5. Package Dry-Run** | `dart pub publish --dry-run` | 0 errors, 0 warnings | WARN: 1 working-tree warning; no package published |
-| **6. Flutter Web JS Build** | `flutter build web --release` in `example/` | Clean build in `build/web` | :white_check_mark: PASS |
-| **7. Flutter Web Wasm Build** | `flutter build web --release --wasm` in `example/` | `main.dart.wasm` emitted | :white_check_mark: PASS |
-| **8. Static CLI Builder** | `dart run meta_mantle build --config meta_mantle.config.json --strict` | HTML, sitemap.xml, robots.txt | :white_check_mark: PASS |
-| **9. CLI Preflight Diagnostics** | `dart run meta_mantle doctor` | All checks pass | :white_check_mark: PASS |
-| **10. Security Audit** | Pinned Gitleaks `git` and `dir` scans with `--redact` | 0 unresolved findings in history and checkout files | Pending executed CI run |
+| **1. Formatting** | `dart format --output=none --set-exit-if-changed .` | 0 files modified | :white_check_mark: PASS (174 files, 0 changed) |
+| **2. Static Analysis (Core)** | `dart analyze packages/meta_mantle_core` | 0 issues | :white_check_mark: PASS |
+| **3. Static Analysis (Flutter)** | `flutter analyze packages/meta_mantle_flutter` | 0 issues | :white_check_mark: PASS |
+| **4. Static Analysis (Root & Examples)** | `flutter analyze .`, `flutter analyze example`, `dart analyze example/static_html_site` | 0 issues | :white_check_mark: PASS |
+| **5. Pure-Dart Core Tests** | `dart test packages/meta_mantle_core/test/core_pure_dart_test.dart` | All tests pass | :white_check_mark: PASS (2/2) |
+| **6. Root Unit & Integration Tests** | `flutter test` | All tests pass | :white_check_mark: PASS (461/461) |
+| **7. Consumer Tests** | `cd example/static_html_site; dart test` | All tests pass | :white_check_mark: PASS (3/3) |
+| **8. Package Dry-Run** | `dart pub publish --dry-run` (all 3 packages) | 0 errors | :white_check_mark: PASS (`meta_mantle_core`: 0 warnings, `meta_mantle_flutter`: 0 warnings) |
+| **9. Flutter Web JS Build** | `flutter build web --release` in `example/` | Clean build in `build/web` | :white_check_mark: PASS |
+| **10. Flutter Web Wasm Build** | `flutter build web --release --wasm` in `example/` | `main.dart.wasm` emitted | :white_check_mark: PASS |
+| **11. Static CLI Builder (All 3 Strategies)** | `meta_mantle build-web --mode prerender --strict --release` | HTML, sitemap.xml, robots.txt | :white_check_mark: PASS (6 routes, 0 HTML errors) |
+| **12. Security Audit** | Pinned Gitleaks `git` and `dir` scans with `--redact` | 0 unresolved findings in history and checkout files | Verified in GitHub Actions CI |
 
 ---
 

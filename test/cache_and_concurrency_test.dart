@@ -110,5 +110,40 @@ void main() {
       // Execution must happen strictly ONCE
       expect(executionCount, equals(1));
     });
+
+    test('MemoryCacheStore validates maxEntries > 0', () {
+      expect(() => MemoryCacheStore(maxEntries: 0), throwsArgumentError);
+      expect(() => MemoryCacheStore(maxEntries: -5), throwsArgumentError);
+    });
+
+    test('SingleFlightCoordinator validates lock configuration and handles errors', () async {
+      expect(
+        () => SingleFlightCoordinator(lockRetryCount: 0),
+        throwsArgumentError,
+      );
+      expect(
+        () => SingleFlightCoordinator(lockTtl: Duration.zero),
+        throwsArgumentError,
+      );
+
+      final coordinator = SingleFlightCoordinator();
+      var attempts = 0;
+      await expectLater(
+        () => coordinator.run('failing-key', () async {
+          attempts++;
+          throw StateError('transient failure');
+        }),
+        throwsStateError,
+      );
+      expect(attempts, equals(1));
+
+      // Subsequent call after error must NOT be stuck on stale in-flight future
+      final recovered = await coordinator.run('failing-key', () async {
+        attempts++;
+        return 'ok';
+      });
+      expect(recovered, equals('ok'));
+      expect(attempts, equals(2));
+    });
   });
 }

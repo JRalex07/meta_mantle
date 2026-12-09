@@ -194,6 +194,7 @@ void main() {
     test(
       'CloudFront placeholder reports unsupported instead of fake success',
       () async {
+        // ignore: deprecated_member_use
         final cdn = CloudFrontCdnInvalidator(distributionId: 'distribution');
         final result = await cdn.purgeUrls(['https://example.com/path']);
 

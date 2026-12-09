@@ -1,6 +1,6 @@
 name: meta_mantle
 description: Typed metadata management and static SEO framework for Flutter Web, with runtime DOM updates and static HTML generation.
-version: 0.3.0
+version: 0.4.0
 homepage: https://metamantle.alex.runs-on.dev
 documentation: https://metamantle.alex.runs-on.dev
 repository: https://github.com/JRalex07/meta_mantle
@@ -10,21 +10,28 @@ environment:
   sdk: '>=3.13.0 <4.0.0'
   flutter: '>=3.47.0'
 
+workspace:
+  - packages/meta_mantle_core
+  - packages/meta_mantle_flutter
+  - example
+  - example/static_html_site
+
 dependencies:
   args: ^2.7.0
-  crypto: ^3.0.6
   flutter:
     sdk: flutter
   html: ^0.15.7
-  http: ^1.2.0
-  material_ui: ^1.11.0
+  meta_mantle_core: ^0.4.0
+  meta_mantle_flutter: ^0.4.0
   shelf: ^1.4.1
-  web: ^1.1.1
 
 dev_dependencies:
+  crypto: ^3.0.6
   flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
+  http: ^1.2.0
+  material_ui: ^1.11.0
   xml: ^7.1.0
 
 executables:
