@@ -1,7 +1,111 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meta_mantle/meta_mantle_server.dart';
+
+class _ControlledRenewQueue implements RegenerationQueue {
+  _ControlledRenewQueue(this._inner, {this.onRenew, this.failRenew = false});
+
+  final FileRegenerationQueue _inner;
+  final Future<void> Function()? onRenew;
+  final bool failRenew;
+  int renewCallCount = 0;
+
+  @override
+  QueueCapabilities get capabilities => _inner.capabilities;
+
+  @override
+  Future<RegenerationJob?> claimNext({
+    DateTime? now,
+    Duration lease = const Duration(minutes: 2),
+  }) => _inner.claimNext(now: now, lease: lease);
+
+  @override
+  Future<RegenerationJob> renewLease(
+    String id, {
+    required String leaseToken,
+    Duration extension = const Duration(minutes: 2),
+    DateTime? now,
+  }) async {
+    renewCallCount++;
+    if (onRenew != null) {
+      await onRenew!();
+    }
+    if (failRenew) {
+      throw StateError('Simulated heartbeat renewal failure');
+    }
+    return _inner.renewLease(
+      id,
+      leaseToken: leaseToken,
+      extension: extension,
+      now: now,
+    );
+  }
+
+  @override
+  Future<RegenerationJob> complete(String id, {required String leaseToken}) =>
+      _inner.complete(id, leaseToken: leaseToken);
+
+  @override
+  Future<RegenerationJob> fail(
+    String id, {
+    required String leaseToken,
+    required String errorCode,
+    DateTime? now,
+  }) => _inner.fail(id, leaseToken: leaseToken, errorCode: errorCode, now: now);
+
+  @override
+  Future<RegenerationJob> enqueue({
+    required String siteId,
+    required String tenantId,
+    required String path,
+    required String routeId,
+    required List<String> tags,
+    required String idempotencyKey,
+    String? sourceVersion,
+    int maxAttempts = 5,
+    DateTime? now,
+  }) => _inner.enqueue(
+    siteId: siteId,
+    tenantId: tenantId,
+    path: path,
+    routeId: routeId,
+    tags: tags,
+    idempotencyKey: idempotencyKey,
+    sourceVersion: sourceVersion,
+    maxAttempts: maxAttempts,
+    now: now,
+  );
+
+  @override
+  Future<List<RegenerationJob>> enqueueAll(
+    List<RegenerationJobRequest> requests, {
+    DateTime? now,
+  }) => _inner.enqueueAll(requests, now: now);
+
+  @override
+  Future<RegenerationJob> cancel(String id) => _inner.cancel(id);
+
+  @override
+  Future<List<RegenerationJob>> list() => _inner.list();
+
+  @override
+  Future<RegenerationJob?> getById(String id) => _inner.getById(id);
+
+  @override
+  Future<int> cleanupCompleted({Duration maxAge = const Duration(days: 7)}) =>
+      _inner.cleanupCompleted(maxAge: maxAge);
+
+  @override
+  Future<QueueMetrics> metrics() => _inner.metrics();
+
+  @override
+  Future<QueueRecoveryReport> recover() => _inner.recover();
+
+  @override
+  Future<void> checkpoint() => _inner.checkpoint();
+}
 
 void main() {
   group('Worker Lease Renewal & Heartbeat Tests', () {
@@ -188,6 +292,88 @@ void main() {
 
       final result = await worker.processNext(now: now);
       expect(result, RegenerationWorkerResult.leaseLost);
+    });
+
+    test(
+      'RegenerationWorker returns leaseLost when heartbeat renewal fails',
+      () async {
+        final queueDir = Directory('${temp.path}/queue');
+        final baseQueue = FileRegenerationQueue(queueDir);
+        final queue = _ControlledRenewQueue(baseQueue, failRenew: true);
+
+        await queue.enqueue(
+          siteId: 'site-1',
+          tenantId: 'tenant-1',
+          path: '/renew-fail',
+          routeId: 'pages',
+          tags: const [],
+          idempotencyKey: 'key-renew-fail',
+        );
+
+        final worker = RegenerationWorker(
+          queue: queue,
+          leaseDuration: const Duration(milliseconds: 200),
+          heartbeatInterval: const Duration(milliseconds: 20),
+          handle: (job) async {
+            await Future<void>.delayed(const Duration(milliseconds: 80));
+          },
+        );
+
+        final result = await worker.processNext();
+        expect(result, RegenerationWorkerResult.leaseLost);
+        expect(queue.renewCallCount, greaterThanOrEqualTo(1));
+      },
+    );
+
+    test('RegenerationWorker drains in-flight heartbeat before completion without false leaseLost and stops timer', () async {
+      final queueDir = Directory('${temp.path}/queue');
+      final baseQueue = FileRegenerationQueue(queueDir);
+      final renewStarted = Completer<void>();
+      final allowRenewToFinish = Completer<void>();
+
+      final queue = _ControlledRenewQueue(
+        baseQueue,
+        onRenew: () async {
+          if (!renewStarted.isCompleted) {
+            renewStarted.complete();
+          }
+          await allowRenewToFinish.future;
+        },
+      );
+
+      await queue.enqueue(
+        siteId: 'site-1',
+        tenantId: 'tenant-1',
+        path: '/completion-race',
+        routeId: 'pages',
+        tags: const [],
+        idempotencyKey: 'key-race',
+      );
+
+      final worker = RegenerationWorker(
+        queue: queue,
+        leaseDuration: const Duration(milliseconds: 500),
+        heartbeatInterval: const Duration(milliseconds: 15),
+        handle: (job) async {
+          // Wait until a heartbeat renewal is actively in-flight, then finish handler immediately.
+          await renewStarted.future;
+          // Release the in-flight renewal shortly after handler completes.
+          Future<void>.delayed(const Duration(milliseconds: 30), () {
+            if (!allowRenewToFinish.isCompleted) {
+              allowRenewToFinish.complete();
+            }
+          });
+        },
+      );
+
+      final result = await worker.processNext();
+      expect(result, RegenerationWorkerResult.completed);
+      final countAtCompletion = queue.renewCallCount;
+      expect(countAtCompletion, equals(1));
+
+      // Verify heartbeat timer was cancelled and does not fire again after completion
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(queue.renewCallCount, equals(countAtCompletion));
     });
   });
 }
