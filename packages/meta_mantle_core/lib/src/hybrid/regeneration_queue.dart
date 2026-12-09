@@ -354,6 +354,7 @@ class FileRegenerationQueue implements RegenerationQueue {
 
   _QueueState? _state;
   int _journalOffset = 0;
+  Future<void> _inProcessLock = Future<void>.value();
 
   @override
   Future<RegenerationJob> enqueue({
@@ -1235,7 +1236,16 @@ class FileRegenerationQueue implements RegenerationQueue {
     }
   }
 
-  Future<T> _locked<T>(Future<T> Function() action) async {
+  Future<T> _locked<T>(Future<T> Function() action) {
+    final prev = _inProcessLock;
+    final gate = Completer<void>();
+    _inProcessLock = gate.future;
+    return prev.then((_) => _fileLocked(action)).whenComplete(() {
+      if (!gate.isCompleted) gate.complete();
+    });
+  }
+
+  Future<T> _fileLocked<T>(Future<T> Function() action) async {
     await directory.create(recursive: true);
     final file = File('${directory.path}${Platform.pathSeparator}.queue.lock');
     RandomAccessFile? handle;
@@ -1435,6 +1445,8 @@ class RegenerationWorker {
 
     Timer? heartbeatTimer;
     var leaseLost = false;
+    var stopped = false;
+    Future<void>? inFlightRenewal;
 
     final interval =
         heartbeatInterval ??
@@ -1442,30 +1454,53 @@ class RegenerationWorker {
             ? Duration(milliseconds: leaseDuration.inMilliseconds ~/ 2)
             : null);
 
-    if (interval != null) {
-      heartbeatTimer = Timer.periodic(interval, (_) async {
-        try {
-          await queue.renewLease(
-            job.id,
-            leaseToken: token,
-            extension: leaseDuration,
-            now: clock?.call(),
-          );
-        } on Object {
-          leaseLost = true;
-          heartbeatTimer?.cancel();
-        }
+    if (interval != null && interval > Duration.zero) {
+      heartbeatTimer = Timer.periodic(interval, (_) {
+        if (stopped || leaseLost || inFlightRenewal != null) return;
+        inFlightRenewal = () async {
+          try {
+            if (stopped || leaseLost) return;
+            await queue.renewLease(
+              job.id,
+              leaseToken: token,
+              extension: leaseDuration,
+              now: clock?.call(),
+            );
+          } on Object {
+            if (!stopped) {
+              leaseLost = true;
+              heartbeatTimer?.cancel();
+            }
+          } finally {
+            inFlightRenewal = null;
+          }
+        }();
       });
+    }
+
+    Future<void> stopHeartbeat() async {
+      stopped = true;
+      heartbeatTimer?.cancel();
+      final pending = inFlightRenewal;
+      if (pending != null) {
+        await pending;
+      }
     }
 
     try {
       await handle(job);
+      await stopHeartbeat();
       if (leaseLost) {
         return RegenerationWorkerResult.leaseLost;
       }
-      await queue.complete(job.id, leaseToken: token);
-      return RegenerationWorkerResult.completed;
+      try {
+        await queue.complete(job.id, leaseToken: token);
+        return RegenerationWorkerResult.completed;
+      } on StateError {
+        return RegenerationWorkerResult.leaseLost;
+      }
     } on Object {
+      await stopHeartbeat();
       if (leaseLost) {
         return RegenerationWorkerResult.leaseLost;
       }
@@ -1483,7 +1518,7 @@ class RegenerationWorker {
         return RegenerationWorkerResult.leaseLost;
       }
     } finally {
-      heartbeatTimer?.cancel();
+      await stopHeartbeat();
     }
   }
 }
