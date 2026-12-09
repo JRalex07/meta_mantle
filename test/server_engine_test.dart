@@ -536,21 +536,24 @@ void main() {
       expect(notFound.body, contains('&lt;script&gt;'));
     });
 
-    test('TenantCachePartitioner canonicalizes query and tenant delimiters safely', () {
-      final partitioner = TenantCachePartitioner(MemoryCacheStore());
-      final k1 = partitioner.buildKey(
-        tenantId: 'a',
-        host: 'example.com',
-        path: '/search',
-        queryParameters: {'q': '1&b=2'},
-      );
-      final k2 = partitioner.buildKey(
-        tenantId: 'a',
-        host: 'example.com',
-        path: '/search',
-        queryParameters: {'q': '1', 'b': '2'},
-      );
-      expect(k1, isNot(equals(k2)));
-    });
+    test(
+      'TenantCachePartitioner canonicalizes query and tenant delimiters safely',
+      () {
+        final partitioner = TenantCachePartitioner(MemoryCacheStore());
+        final k1 = partitioner.buildKey(
+          tenantId: 'a',
+          host: 'example.com',
+          path: '/search',
+          queryParameters: {'q': '1&b=2'},
+        );
+        final k2 = partitioner.buildKey(
+          tenantId: 'a',
+          host: 'example.com',
+          path: '/search',
+          queryParameters: {'q': '1', 'b': '2'},
+        );
+        expect(k1, isNot(equals(k2)));
+      },
+    );
   });
 }
